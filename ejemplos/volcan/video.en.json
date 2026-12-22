@@ -1,0 +1,34 @@
+{
+ "titulo": "One eruption can cool the Earth for centuries",
+ "idioma": "en",
+ "guion": "An eruption like this one can cool the Earth for centuries. The column can rise 35 kilometers, three times as high as a plane flies, and it is loaded with sulfur. Up there, that sulfur turns into a haze that circles the planet and reflects sunlight. The Earth cools down, and in the Arctic, sea ice starts to grow. Because ice is white, it reflects even more light: the cold feeds itself, like a snowball. Then the glaciers advance. One study compared 51 giant eruptions with 22 glacier advances over the last 12,000 years, and 18 of them matched: that does not look like a coincidence. But watch out: the strongest eruption is not always the one that cools the most. If the column is too heavy, it collapses, and a lot of sulfur never makes it to the top. Could it happen today? Nobody knows yet, because the climate has already changed. It amazes me that a few days can change entire centuries.",
+ "pregunta": "What would scare you more: the eruption, or centuries of cold? Comment 1 or 2.",
+ "color": "ambar",
+ "datos": [
+  {"dato": "The Pinatubo column (1991) rose 35 km; airliners fly at 11 km or lower: three times as high", "fuentes": ["https://www.usgs.gov/news/volcano-watch-mountain-hole-ground-3-hours", "https://en.wikipedia.org/wiki/1991_eruption_of_Mount_Pinatubo", "https://en.wikipedia.org/wiki/Cruise_(aeronautics)"]},
+  {"dato": "51 eruptions and 22 glacier advances in 12,000 years; 18 match", "fuentes": ["https://www.nature.com/articles/s41467-026-73492-4", "https://www.snf.ch/en/qKFsh5xN5NJjHtCV/news/how-volcanic-eruptions-threw-the-climate-out-of-balance"]},
+  {"dato": "They match in time: the study does not claim it is proven", "fuentes": ["https://www.nature.com/articles/s41467-026-73492-4", "https://www.snf.ch/en/qKFsh5xN5NJjHtCV/news/how-volcanic-eruptions-threw-the-climate-out-of-balance"]},
+  {"dato": "The strongest eruption is not always the one that cools the most", "fuentes": ["https://www.nature.com/articles/s41467-026-73492-4", "https://phys.org/news/2026-07-volcanic-eruptions-pacific-cooled-earth.html"]},
+  {"dato": "If the column is too heavy it collapses, and less sulfur gets up there", "fuentes": ["https://www.snf.ch/en/qKFsh5xN5NJjHtCV/news/how-volcanic-eruptions-threw-the-climate-out-of-balance", "https://phys.org/news/2026-07-volcanic-eruptions-pacific-cooled-earth.html"]},
+  {"dato": "Nobody knows if it could happen today, because the climate has already changed", "fuentes": ["https://www.snf.ch/en/qKFsh5xN5NJjHtCV/news/how-volcanic-eruptions-threw-the-climate-out-of-balance", "https://phys.org/news/2026-07-volcanic-eruptions-pacific-cooled-earth.html"]}
+ ],
+ "portada": {"en": 2.2, "lineas": ["CENTURIES", "OF COLD?"], "acento": 1},
+ "descripcion": "A study compared 51 giant eruptions with 22 glacier advances, and 18 of them matched. This is how the haze from a volcano travels around the Earth.",
+ "hashtags": ["science", "volcanoes", "climate", "3danimation"],
+ "escaleta": [
+  {"tipo": "escena3d", "escena": "volcan", "plano": "erupcion", "titulo": "An eruption like this one", "sube": 92, "lineas": ["IT COOLS", "THE EARTH", "CENTURIES!"], "acento": 2, "marcas": {"l0": "can cool", "l1": "the earth", "l2": "centuries"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "columna", "titulo": "The column", "desde": "the column can", "corte": true, "lineas": [{"texto": "35 KILOMETERS", "fila": 0}, {"texto": "3X A PLANE", "fila": 1}], "acento": 0, "rotulos": [{"texto": "A PLANE", "ancla": "avion", "marca": "avion"}], "marcas": {"l0": "35 kilometers", "l1": "three times", "sube": "can rise", "triple": "three times", "avion": "a plane"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "techo", "titulo": "What it carries", "desde": "and it is loaded", "corte": true, "lineas": ["SULFUR"], "acento": 0, "marcas": {"l0": "sulfur"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "neblina", "titulo": "The sulfur", "desde": "up there", "corte": true, "lineas": [{"texto": "A HAZE", "fila": 0, "hasta": "refleja"}, {"texto": "REFLECTS SUNLIGHT", "fila": 0, "acento": true}], "acento": 1, "marcas": {"l0": "a haze", "l1": "reflects", "nace": "turns into", "vuelta": "circles the planet", "refleja": "reflects"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "artico", "titulo": "The Earth cools down", "desde": "the earth cools down", "corte": true, "lineas": ["SEA ICE", "GROWS"], "acento": 1, "marcas": {"l0": "sea ice", "l1": "to grow", "crece": "in the arctic"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "blanco", "titulo": "Ice is white", "desde": "because ice is", "corte": true, "lineas": ["MORE REFLECTION"], "acento": 0, "marcas": {"l0": "reflects even", "refleja": "reflects even"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "bola", "titulo": "It feeds itself", "desde": "the cold feeds", "corte": true, "lineas": ["LIKE A", "SNOWBALL"], "acento": 1, "marcas": {"l0": "like a", "l1": "snowball"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "glaciar", "titulo": "And then?", "desde": "then the glaciers", "corte": true, "lineas": ["THE GLACIERS", "ADVANCE"], "acento": 1, "marcas": {"l0": "glaciers", "l1": "advance", "avanza": "glaciers"}},
+  {"tipo": "numeros", "titulo": "The study compared", "desde": "one study compared", "items": ["51", "22"], "etiquetas": ["Eruptions", "Ice advances"], "marcas": {"aparece": "compared", "n0": "51", "e0": "eruptions", "n1": "22", "e1": "advances"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "cuenta", "titulo": "Advances that match", "desde": "and 18 of them", "corte": true, "lineas": ["18 OUT OF 22"], "acento": 0, "marcas": {"l0": "18", "prende": "18"}},
+  {"tipo": "titular", "titulo": "What few people know", "desde": "but watch out", "lineas": ["WATCH OUT", "STRONGER", "ISN'T COLDER"], "acento": 2, "marcas": {"l0": "watch out", "l1": "strongest", "l2": "not always"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "desploma", "titulo": "If it is too heavy", "desde": "if the column is", "corte": true, "lineas": [{"texto": "IT COLLAPSES", "fila": 0}], "acento": 0, "marcas": {"l0": "it collapses", "cae": "too heavy"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "hoy", "titulo": "Could it happen today?", "desde": "could it happen", "corte": true, "lineas": ["NOBODY KNOWS"], "acento": 0, "marcas": {"l0": "nobody knows", "pulso": "today"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "final", "titulo": "What do you think?", "desde": "it amazes me", "corte": true, "lineas": ["1. THE ERUPTION", "2. CENTURIES OF COLD"], "acento": 1, "marcas": {"l0": "the eruption or", "l1": "centuries of cold", "erup": "the eruption or", "frio": "centuries of cold"}}
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "titulo": "The lighthouse that fell into the sea",
+ "idioma": "en",
+ "estilo": "papel",
+ "guion": "This lighthouse was one of the seven wonders of the ancient world, and the sea still holds its pieces. It was at least 100 meters tall, like a 30-floor building. It was built in Egypt, about 2,300 years ago, in three tiers: a square one, one with eight sides, and a round one. At the top burned a fire that guided the ships. And it stood on the island of Pharos: that is where Spanish and Italian get their word for lighthouse: faro. It lasted more than a thousand years, until several earthquakes brought it down. In 2025, 22 of its blocks were lifted from the sea, and the heaviest ones weigh around 80 tons. Now they want to put it back together, but on a computer.",
+ "pregunta": "What would you do: rebuild it for real, or leave it in the sea? Comment 1 or 2.",
+ "color": "ambar",
+ "datos": [
+  {"dato": "One of the Seven Wonders of the Ancient World, on the island of Pharos (Alexandria, Egypt)", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://www.worldhistory.org/Lighthouse_of_Alexandria/"]},
+  {"dato": "At least 100 meters tall (other estimates: 100 to 140). 30 floors: our own math, at 3.3 m per floor", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://www.popsci.com/technology/lighthouse-of-alexandria-earthquake-simulation/"]},
+  {"dato": "From the 3rd century BC: about 2,300 years ago", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://archaeology.org/news/2025/07/01/submerged-blocks-of-alexandrias-ancient-lighthouse-lifted-from-seafloor/"]},
+  {"dato": "Three tiers: square, eight-sided and round, with a fire on top (fire was used from the 1st century on)", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://www.worldhistory.org/Lighthouse_of_Alexandria/"]},
+  {"dato": "The Spanish and Italian word for lighthouse, «faro», comes from the name of the island", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://dle.rae.es/faro"]},
+  {"dato": "Several earthquakes, from 956 to 1323, left it in ruins", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://www.popsci.com/technology/lighthouse-of-alexandria-earthquake-simulation/"]},
+  {"dato": "In 2025, 22 blocks were lifted, the largest ones 70 to 80 tons, to rebuild it digitally", "fuentes": ["https://archaeology.org/news/2025/07/01/submerged-blocks-of-alexandrias-ancient-lighthouse-lifted-from-seafloor/", "https://www.livescience.com/archaeology/ancient-egyptians/massive-blocks-from-the-lighthouse-of-alexandria-an-ancient-wonder-hauled-up-from-the-mediterranean"]}
+ ],
+ "portada": {"en": 2.2, "lineas": ["WHO", "KNOCKED IT DOWN?"], "acento": 1},
+ "descripcion": "The Lighthouse of Alexandria guided ships for centuries. Today its blocks lie under the sea, and 22 have already been lifted out.",
+ "hashtags": ["history", "egypt", "ancientwonders", "3danimation"],
+ "escaleta": [
+  {"tipo": "escena3d", "escena": "faro", "plano": "faro", "titulo": "One of the seven wonders", "lineas": ["IT FELL", "INTO THE SEA"], "acento": 1, "marcas": {"l0": "seven wonders", "l1": "and the sea"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "alto", "titulo": "It was at least", "desde": "it was at least", "corte": true, "cuenta": {"a": 100, "unidad": "meters"}, "marcas": {"inicio": "at least", "fin": "fin:100 meters"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "barcos", "titulo": "It was built in", "desde": "it was built in", "corte": true, "lineas": ["EGYPT", "2,300 YEARS AGO"], "acento": 1, "marcas": {"l0": "egypt", "l1": "about 2,300"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "cuerpos", "titulo": "What it looked like", "desde": "in three tiers", "corte": true, "lineas": ["THREE TIERS"], "acento": 0, "rotulos": [{"texto": "SQUARE", "ancla": "cuadrado", "marca": "c1"}, {"texto": "8 SIDES", "ancla": "ocho", "marca": "c2"}, {"texto": "ROUND", "ancla": "redondo", "marca": "c3"}], "marcas": {"l0": "three tiers", "c1": "a square one", "c2": "one with eight", "c3": "a round one"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "noche", "titulo": "At night", "desde": "at the top burned", "corte": true, "lineas": ["IT GUIDED", "THE SHIPS"], "acento": 1, "marcas": {"l0": "guided", "l1": "the ships", "fuego": "burned"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "isla", "titulo": "The island of Pharos", "desde": "and it stood on", "corte": true, "lineas": ["THEIR WORD:", "«FARO»"], "acento": 1, "marcas": {"l0": "their word", "l1": "faro"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "sismo", "titulo": "Over a thousand years", "desde": "it lasted more", "corte": true, "lineas": ["BROUGHT DOWN", "BY EARTHQUAKES"], "acento": 1, "marcas": {"l0": "several earthquakes", "l1": "earthquakes", "tiembla": "thousand years", "cae": "several earthquakes"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "bloque", "titulo": "Lifted out in 2025", "desde": "in 2025", "corte": true, "lineas": [{"texto": "22 BLOCKS", "fila": 0}, {"texto": "UP TO 80 TONS", "fila": 1}], "acento": 0, "marcas": {"l0": "22 of", "l1": "80 tons", "sube": "lifted"}},
+  {"tipo": "titular", "titulo": "And now?", "desde": "now they want", "lineas": ["PUTTING IT", "BACK TOGETHER"], "acento": 1, "marcas": {"l0": "to put it", "l1": "back together"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "final", "titulo": "What would you do?", "desde": "what would you do", "corte": true, "lineas": ["1. REBUILD IT", "2. LEAVE IT THERE"], "acento": 1, "marcas": {"l0": "rebuild it", "l1": "or leave it"}}
+ ]
+}

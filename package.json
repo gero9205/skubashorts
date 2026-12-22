@@ -1,0 +1,14 @@
+{
+  "name": "skubashorts",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code skill: vertical and horizontal videos with 3D animation written in code, in English or Spanish. Videos con animación 3D por código, en español o inglés.",
+  "license": "MIT",
+  "author": "Germán (gero9205)",
+  "repository": { "type": "git", "url": "git+https://github.com/gero9205/skubashorts.git" },
+  "keywords": ["claude-code", "claude-skill", "threejs", "shorts", "video", "animation", "3d"],
+  "scripts": { "pruebas": "node pruebas/probar-todo.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "esbuild": "0.28.1", "playwright": "1.58.2", "three": "0.186.1" }
+}

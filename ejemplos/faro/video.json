@@ -1,0 +1,31 @@
+{
+ "titulo": "El faro que se cayó al mar",
+ "estilo": "papel",
+ "guion": "Este faro fue una de las siete maravillas del mundo antiguo, y el mar todavía guarda sus pedazos. Medía al menos 100 metros, como un edificio de 30 pisos. Lo construyeron en Egipto, hace unos 2,300 años, con tres cuerpos: uno cuadrado, uno de ocho lados y uno redondo. Arriba ardía un fuego que guiaba a los barcos. Y estaba en la isla de Faros: de ahí viene la palabra faro. Aguantó más de mil años, hasta que varios terremotos lo tiraron. En 2025 sacaron del mar 22 de sus bloques, y los más pesados rondan las 80 toneladas. Ahora quieren volver a armarlo, pero en la computadora.",
+ "pregunta": "¿Tú qué harías: reconstruirlo de verdad o dejarlo en el mar? Comenta 1 o 2.",
+ "color": "ambar",
+ "datos": [
+  {"dato": "Una de las siete maravillas del mundo antiguo, en la isla de Faros (Alejandría, Egipto)", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://www.worldhistory.org/Lighthouse_of_Alexandria/"]},
+  {"dato": "Al menos 100 metros de alto (otras estimaciones: de 100 a 140). 30 pisos: cuenta propia, a 3.3 m por piso", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://www.popsci.com/technology/lighthouse-of-alexandria-earthquake-simulation/"]},
+  {"dato": "Del siglo III antes de nuestra era: hace unos 2,300 años", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://archaeology.org/news/2025/07/01/submerged-blocks-of-alexandrias-ancient-lighthouse-lifted-from-seafloor/"]},
+  {"dato": "Tres cuerpos: cuadrado, de ocho lados y redondo, con fuego arriba (el fuego se usó desde el siglo I)", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://www.worldhistory.org/Lighthouse_of_Alexandria/"]},
+  {"dato": "La palabra «faro» viene del nombre de la isla", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://dle.rae.es/faro"]},
+  {"dato": "Varios terremotos, de 956 a 1323, lo dejaron en ruinas", "fuentes": ["https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria", "https://www.popsci.com/technology/lighthouse-of-alexandria-earthquake-simulation/"]},
+  {"dato": "En 2025 sacaron 22 bloques, de 70 a 80 toneladas los más grandes, para reconstruirlo en digital", "fuentes": ["https://archaeology.org/news/2025/07/01/submerged-blocks-of-alexandrias-ancient-lighthouse-lifted-from-seafloor/", "https://www.livescience.com/archaeology/ancient-egyptians/massive-blocks-from-the-lighthouse-of-alexandria-an-ancient-wonder-hauled-up-from-the-mediterranean"]}
+ ],
+ "portada": {"en": 2.2, "lineas": ["¿QUIÉN", "LO TIRÓ?"], "acento": 1},
+ "descripcion": "El faro de Alejandría guió barcos durante siglos. Hoy sus bloques están bajo el mar, y ya sacaron 22.",
+ "hashtags": ["historia", "egipto", "maravillas", "animacion3d"],
+ "escaleta": [
+  {"tipo": "escena3d", "escena": "faro", "plano": "faro", "titulo": "Una de las siete maravillas", "lineas": ["SE CAYÓ", "AL MAR"], "acento": 1, "marcas": {"l0": "siete maravillas", "l1": "y el mar"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "alto", "titulo": "Medía al menos", "desde": "medía al menos", "corte": true, "cuenta": {"a": 100, "unidad": "metros"}, "marcas": {"inicio": "medía", "fin": "fin:100 metros"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "barcos", "titulo": "Lo construyeron en", "desde": "lo construyeron en", "corte": true, "lineas": ["EGIPTO", "HACE 2,300 AÑOS"], "acento": 1, "marcas": {"l0": "egipto", "l1": "hace unos"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "cuerpos", "titulo": "Cómo era", "desde": "con tres cuerpos", "corte": true, "lineas": ["TRES CUERPOS"], "acento": 0, "rotulos": [{"texto": "CUADRADO", "ancla": "cuadrado", "marca": "c1"}, {"texto": "8 LADOS", "ancla": "ocho", "marca": "c2"}, {"texto": "REDONDO", "ancla": "redondo", "marca": "c3"}], "marcas": {"l0": "tres cuerpos", "c1": "uno cuadrado", "c2": "uno de ocho", "c3": "uno redondo"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "noche", "titulo": "De noche", "desde": "arriba ardía", "corte": true, "lineas": ["GUIABA", "A LOS BARCOS"], "acento": 1, "marcas": {"l0": "guiaba", "l1": "los barcos", "fuego": "ardía"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "isla", "titulo": "La isla de Faros", "desde": "y estaba en", "corte": true, "lineas": ["DE AHÍ VIENE", "«FARO»"], "acento": 1, "marcas": {"l0": "de ahí viene", "l1": "la palabra"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "sismo", "titulo": "Más de mil años", "desde": "aguantó más de", "corte": true, "lineas": ["LO TIRARON", "LOS SISMOS"], "acento": 1, "marcas": {"l0": "varios", "l1": "terremotos", "tiembla": "mil años", "cae": "varios"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "bloque", "titulo": "Lo sacaron en 2025", "desde": "en 2025", "corte": true, "lineas": [{"texto": "22 BLOQUES", "fila": 0}, {"texto": "HASTA 80 TONELADAS", "fila": 1}], "acento": 0, "marcas": {"l0": "22", "l1": "80 toneladas", "sube": "sacaron"}},
+  {"tipo": "titular", "titulo": "¿Y ahora?", "desde": "ahora quieren", "lineas": ["VOLVER", "A ARMARLO"], "acento": 1, "marcas": {"l0": "volver", "l1": "a armarlo"}},
+  {"tipo": "escena3d", "escena": "faro", "plano": "final", "titulo": "¿Tú qué harías?", "desde": "tú qué harías", "corte": true, "lineas": ["1. RECONSTRUIRLO", "2. DEJARLO AHÍ"], "acento": 1, "marcas": {"l0": "reconstruirlo", "l1": "o dejarlo"}}
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "titulo": "Change this title",
+ "idioma": "en",
+ "guion": "This tower is 30 meters tall. That is as tall as three houses, stacked on top of each other. Out of every 10 towers like this one, 6 are still standing. It surprises me that they lasted this long.",
+ "pregunta": "Would you paint it, or leave it as it is? Comment 1 or 2.",
+ "datos": [
+  {"dato": "Sample text: put every figure here, with two sources", "fuentes": ["https://example.com/study", "https://example.org/article"]}
+ ],
+ "escaleta": [
+  {"tipo": "escena3d", "escena": "plantilla", "plano": "lugar", "titulo": "This tower", "lineas": ["30 METERS"], "marcas": {"l0": "30 meters"}},
+  {"tipo": "escena3d", "escena": "plantilla", "plano": "tamano", "titulo": "How tall is it?", "desde": "that is as tall", "corte": true, "lineas": ["LIKE 3 HOUSES"], "marcas": {"l0": "three houses", "triple": "three houses"}},
+  {"tipo": "escena3d", "escena": "plantilla", "plano": "cuenta", "titulo": "The ones still here", "desde": "out of every 10", "corte": true, "lineas": ["6 OUT OF 10"], "marcas": {"l0": "6 are", "prende": "6 are"}},
+  {"tipo": "escena3d", "escena": "plantilla", "plano": "final", "titulo": "What do you think?", "desde": "it surprises me", "corte": true, "lineas": ["1. PAINT IT", "2. LEAVE IT"], "acento": 1, "marcas": {"l0": "would you paint", "l1": "or leave it"}}
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "titulo": "Cambia este título",
+ "guion": "Esta torre mide 30 metros. Es tan alta como tres casas, una encima de otra. De cada 10 torres como esta, 6 siguen de pie. A mí me sorprende que hayan durado tanto.",
+ "pregunta": "¿La pintarías o la dejarías así? Comenta 1 o 2.",
+ "datos": [
+  {"dato": "Texto de ejemplo: aquí va cada cifra con dos fuentes", "fuentes": ["https://ejemplo-uno.com/estudio", "https://ejemplo-dos.com/nota"]}
+ ],
+ "escaleta": [
+  {"tipo": "escena3d", "escena": "plantilla", "plano": "lugar", "titulo": "Esta torre", "lineas": ["30 METROS"], "marcas": {"l0": "30 metros"}},
+  {"tipo": "escena3d", "escena": "plantilla", "plano": "tamano", "titulo": "¿Qué tan alta?", "desde": "es tan alta", "corte": true, "lineas": ["COMO 3 CASAS"], "marcas": {"l0": "tres casas", "triple": "tres casas"}},
+  {"tipo": "escena3d", "escena": "plantilla", "plano": "cuenta", "titulo": "Las que quedan", "desde": "de cada 10", "corte": true, "lineas": ["6 DE 10"], "marcas": {"l0": "6 siguen", "prende": "6 siguen"}},
+  {"tipo": "escena3d", "escena": "plantilla", "plano": "final", "titulo": "¿Tú qué dices?", "desde": "a mí me sorprende", "corte": true, "lineas": ["1. PINTARLA", "2. DEJARLA ASÍ"], "acento": 1, "marcas": {"l0": "la pintarías", "l1": "o la dejarías"}}
+ ]
+}

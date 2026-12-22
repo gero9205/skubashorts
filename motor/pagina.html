@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="es" data-formato="vertical">
+<head>
+<meta charset="utf-8">
+<title>SkubaShorts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<!--LETRAS-->
+<style>
+  html, body { margin: 0; padding: 0; background: #06080B; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+/*BASE*/
+</script>
+<script>/*ESCENAS3D*/</script>
+<script>
+// Dibuja el video completo: una lista de planos cortos, uno por frase. D.beats = [{tipo, t0, t1, m: {marca: segundo}, …}],
+// D.palabras = [{text, start, end}]. Tipos, parámetros y marcas: referencia/escaleta.md
+const D = Object.assign({ duracion: 30, beats: [], palabras: [], paleta: "teal", eyebrow: "", marca: {} }, /*DATOS*/{});
+SK.ponerTema(D.estilo, D.letras);
+const { clamp, lerp, tramo, ease, azar, v3, linea3d, punto3d, halo, suelo, cubo, texto, miles } = SK;
+const AC = SK.acento(D.paleta);
+const CALIDO = "#F2A03D", VIOLETA = "#9B7CFF", BLANCO = "#F2F5F5", GAS = "#8FA3C4", GRIS = "#C9D3D6", PISO = "#1a3438";
+const COLORES = { acento: AC, calido: CALIDO, violeta: VIOLETA, gas: GAS, gris: GRIS, blanco: BLANCO };
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+const claro = (hex, k = 0.55) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(v + (255 - v) * k);
+  return `rgb(${f((n >> 16) & 255)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+const colorDe = c => COLORES[c] || (typeof c === "string" && c.startsWith("#") ? c : AC);
+// En vertical todo va centrado, una cosa debajo de otra. En horizontal (HZ) hay dos acomodos: letras en la columna izquierda y lo
+// que se ve a la derecha, o todo al centro (titular, contador, numeros, linea_tiempo, ambiente, cierre).
+const { W, H, HORIZONTAL: HZ } = SK, CX = W / 2, IZQ = 96, COL = 760, TRANS = 0.38;
+const Y = (vertical, horizontal) => (HZ ? horizontal : vertical), LADO = HZ ? { izq: IZQ, max: COL } : {};
+const cv = document.getElementById("c"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+const capas = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; });
+
+// marca del beat (segundos dentro del beat) o el valor por omisión
+const M = (b, k, def) => (b.m && b.m[k] != null ? b.m[k] : def);
+const dur = b => Math.max(0.5, b.t1 - b.t0);
+function fmt(v, dec = 0) {
+  const s = Math.abs(v).toFixed(dec), [e, d] = s.split(".");
+  return (v < 0 ? "-" : "") + e.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (d ? "." + d : "");
+}
+// ancho: lo que cambia en horizontal, {cx, cy, lejos}; lejos < 1 acerca la cámara
+function camB(pos, mira, fov, fx, ancho = {}) {
+  const k = (1 + (fx.entra || 0) * 0.45 - (fx.sale || 0) * 0.55) * (HZ ? ancho.lejos || 1 : 1);
+  return SK.camara({ pos: v3.add(mira, v3.mul(v3.sub(pos, mira), k)), mira, fov, ...(HZ ? { cx: ancho.cx || CX, cy: ancho.cy || 540 } : { cy: 900 }) });
+}
+const orbita = (c, r, alto, ang) => [c[0] + Math.sin(ang) * r, alto, c[2] + Math.cos(ang) * r];
+function circulo3d(c, cam, centro, r, { color = AC, grosor = 3, alfa = 1, brillo = 12, u = 1, n = 64, inclinado = 0 } = {}) {
+  const pts = [];
+  for (let i = 0; i <= Math.round(n * clamp(u)); i++) {
+    const a = (i / n) * Math.PI * 2;
+    pts.push(cam.proyectar([centro[0] + Math.cos(a) * r, centro[1] + Math.sin(a) * r * Math.sin(inclinado),
+                            centro[2] + Math.sin(a) * r * Math.cos(inclinado)]));
+  }
+  if (pts.length < 2 || pts.some(p => !p) || alfa <= 0) return;
+  c.save(); c.globalAlpha = alfa; c.strokeStyle = color; c.lineWidth = grosor;
+  if (brillo) { c.shadowColor = color; c.shadowBlur = brillo; }
+  c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke(); c.restore();
+}
+function poligono3d(c, cam, pts, { relleno = AC, alfa = 1, borde = null, grosor = 2, brillo = 0 } = {}) {
+  const q = pts.map(p => cam.proyectar(p));
+  if (q.some(p => !p) || alfa <= 0) return;
+  c.save(); c.globalAlpha = alfa;
+  c.beginPath(); q.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.closePath();
+  if (relleno) { c.fillStyle = relleno; c.fill(); }
+  if (borde) { c.strokeStyle = borde; c.lineWidth = grosor; if (brillo) { c.shadowColor = borde; c.shadowBlur = brillo; } c.stroke(); }
+  c.restore();
+}
+function etiqueta(c, txt, x, y, { fondo = AC, color = "#071012", tam = 30, alfa = 1 } = {}) {
+  if (!txt || alfa <= 0) return;
+  c.save(); c.globalAlpha = alfa;
+  c.font = `800 ${tam}px ${SK.FUENTES.body}`; c.textAlign = "center"; c.textBaseline = "middle";
+  const w = c.measureText(txt).width + 30;
+  c.fillStyle = fondo; c.beginPath(); c.roundRect(x - w / 2, y - tam * 0.75, w, tam * 1.5, 10); c.fill();
+  c.fillStyle = color; c.fillText(txt, x, y + 1); c.restore();
+}
+function rotulo(c, txt, x, y, { tam = 30, color = BLANCO, alfa = 1, peso = 800, max = 900, cinta = false, izq = null } = {}) {
+  if (!txt || alfa <= 0) return;
+  c.save(); c.globalAlpha = alfa; c.font = `${peso} ${tam}px ${SK.FUENTES.body}`;
+  const w = c.measureText(txt).width;
+  if (w > max) c.font = `${peso} ${Math.floor(tam * max / w)}px ${SK.FUENTES.body}`;
+  if (izq != null) x = izq + Math.min(w, max) / 2 + (cinta && SK.tema().capas ? tam * 0.55 : 0);      // empieza en izq, no va centrado
+  if (cinta) { if (SK.cinta(c, x, y - 2, Math.min(w, max), tam)) color = SK.tema().dicha; else if (D.estilo === "neon") { c.shadowColor = color; c.shadowBlur = 18; } }
+  c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = color; c.fillText(txt, x, y); c.restore();
+}
+// número grande en pantalla (Permanent Marker con contorno); se achica solo si es muy largo
+function cifra(c, txt, sub, lt, t0, { izq = null, y = 560, tam = 190, max = Y(900, 1500), alfa = 1 } = {}) {
+  const t2 = Math.min(tam, Math.floor(max / Math.max(1, String(txt).length * 0.66)));
+  const g = SK.golpe(lt, t0, 0.22, 1.4);
+  texto(c, txt, izq == null ? CX : izq + SK.ancho(c, txt, t2) * g.escala / 2, y, { tam: t2, color: BLANCO, tinta: "#06080B", grosor: 14, alfa: g.alfa * alfa, escala: g.escala });
+  if (sub) rotulo(c, sub, CX, y + t2 * 0.6 + 34, { tam: 44, izq, max, color: AC, alfa: g.alfa * alfa, cinta: true });
+}
+function nube(semilla, n, caja) {
+  const r = azar(semilla), out = [];
+  for (let i = 0; i < n; i++) out.push({ p: [lerp(caja[0], caja[1], r()), lerp(caja[2], caja[3], r()), lerp(caja[4], caja[5], r())],
+                                         f: r() * 6.28, a: 0.3 + 0.5 * r(), s: 0.6 + 0.8 * r() });
+  return out;
+}
+const deriva = (q, t) => [q.p[0] + Math.sin(t * 0.35 + q.f) * 0.22, q.p[1] + Math.sin(t * 0.27 + q.f * 1.7) * 0.14, q.p[2]];
+const AMBIENTE = nube(7, 520, [-6, 6, 0.3, 5.3, -6, 6]);
+function polvo(c, cam, t, color = GAS, alfa = 0.35) {
+  AMBIENTE.forEach((q, i) => i % 2 === 0 && punto3d(c, cam, deriva(q, t), 0.022 * q.s, { color, alfa: q.a * alfa }));
+}
+
+const semillaDe = b => [...String(b.titulo || b.etiqueta || "x")].reduce((h, l) => (Math.imul(h, 31) + l.charCodeAt(0)) >>> 0, 7);
+// montón de partículas: una loma en el piso, distinta en cada beat
+const NUBES = {};
+function nubeDe(b) {
+  const s = semillaDe(b);
+  if (NUBES[s]) return NUBES[s];
+  const r = azar(s), n = 2600, lomas = Array.from({ length: 3 }, (_, i) => [(r() - 0.5) * 3.2 * (i ? 1 : 0.3), (r() - 0.5) * 2.4 * (i ? 1 : 0.3), 1.2 + r() * 0.9, i ? 0.5 + r() * 0.3 : 1]);
+  const alto = (x, z) => Math.max(...lomas.map(([a, q, w, h]) => 2 * h * Math.exp(-((x - a) ** 2 + (z - q) ** 2) / (w * w * 1.6))));
+  return (NUBES[s] = Array.from({ length: n }, () => { const a = r() * 6.283, q = Math.pow(r(), 0.62) * 3.4, x = Math.cos(a) * q, z = Math.sin(a) * q; return [x, alto(x, z) * Math.pow(r(), 0.45) + 0.03, z]; })
+    .sort((p, q) => p[1] - q[1]));
+}
+
+// fondos del titular: se turnan solos, o se elige uno con «fondo»
+const FONDOS = {
+  // lomas en capas, de papel o de plastilina (lo usan esos dos estilos)
+  capas(c, lt, b, fx, t) {
+    const K = SK.tema().capas, barro = D.estilo === "plastilina"; c.fillStyle = K[0]; c.fillRect(0, 0, W, H);
+    for (let i = 1; i < K.length; i++) { const y = Y(250 + i * 250, 130 + i * 150), L = Y(520, 720) - i * 30, f = i * 2.3, s = Math.floor(t * 12) / 12, y0 = x => y + Math.sin((x + f * 130 + s * (10 + i * 7)) / L * 6.283) * Y(62, 44) + Math.sin(x / L * 14 + f + s * 0.25) * (barro ? 12 : 20);
+      c.save(); c.shadowColor = "rgba(6,16,30,.42)"; c.shadowBlur = 34; c.shadowOffsetY = -12; c.beginPath(); c.moveTo(-60, H + 60); for (let x = -60; x <= W + 60; x += 12) c.lineTo(x, y0(x)); c.lineTo(W + 60, H + 60); c.closePath();
+      if (barro) { const g = c.createLinearGradient(0, y - 70, 0, y + 260); g.addColorStop(0, K[i - 1]); g.addColorStop(0.35, K[i]); g.addColorStop(1, K[i]); c.fillStyle = g; } else c.fillStyle = K[i]; c.fill(); c.shadowColor = "transparent"; c.lineWidth = barro ? 10 : 3; c.strokeStyle = barro ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.45)"; c.stroke(); c.restore(); }
+  },
+  // la cámara vuela sobre una cuadrícula hacia el horizonte
+  piso(c, lt, b, fx, t) {
+    const z = -(lt * 5 % 1), cam = camB([0, 1.5, 9], [0, 1.9, 0], 56, fx), h = cam.proyectar([0, 0, -60]), A = Y(26, 78);
+    if (h) { const g = c.createRadialGradient(CX, h.y, 10, CX, h.y, Y(720, 1000)); g.addColorStop(0, rgba(AC, 0.42)); g.addColorStop(1, rgba(AC, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    for (let i = 0; i < 34; i++) { const q = 8 - i * 1.6 - z * 1.6; linea3d(c, cam, [-A, 0, q], [A, 0, q], { color: AC, grosor: 2, alfa: 0.55 * clamp(1 - i / 34) }); }
+    for (let x = Y(-26, -25 * 3.2); x <= A; x += Y(1.6, 3.2)) linea3d(c, cam, [x, 0, 8.5], [x, 0, -46], { color: AC, grosor: 1.5, alfa: 0.3 });
+  },
+  // rayos que salen del centro, como velocidad
+  rayos(c, lt, b, fx) {
+    const r = azar(semillaDe(b)), k = 1 + (fx.entra || 0) * 0.4 - (fx.sale || 0) * 0.4;
+    c.save(); c.translate(CX, Y(920, 520)); c.rotate(lt * 0.05); c.lineCap = "round";
+    for (let i = 0; i < 150; i++) { const a = r() * 6.283, v = 0.5 + r(), f = r(), u = (f + lt * 0.55 * v) % 1, d = 210 + Math.pow(u, 1.7) * 1150 * k, l = 20 + 190 * u;
+      c.globalAlpha = Math.sin(u * Math.PI) * (i % 5 ? 0.4 : 0.85); c.strokeStyle = i % 5 ? AC : BLANCO; c.lineWidth = 1.5 + 4 * u;
+      c.beginPath(); c.moveTo(Math.cos(a) * d, Math.sin(a) * d); c.lineTo(Math.cos(a) * (d + l), Math.sin(a) * (d + l)); c.stroke(); }
+    c.restore();
+  },
+  // renglones que ondulan en perspectiva, como un relieve
+  ondas(c, lt, b, fx, t) {
+    const J = Y(60, 170), s = semillaDe(b) % 97, cam = camB([0, 4.6, 9.5], [0, 1.6, 0], 52, fx);
+    for (let i = 0; i < 26; i++) { const z = -9 + i * 0.6, pts = [];
+      for (let j = 0; j <= J; j++) { const x = (j - J / 2) * 16 / 60, m = Math.exp(-x * x / 13); pts.push(cam.proyectar([x, (0.25 + 2.6 * m) * SK.ruido(x * 0.9 + s, z * 0.9, t * 0.55), z])); }
+      if (pts.some(p => !p)) continue;
+      c.beginPath(); pts.forEach((p, j) => (j ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
+      c.globalAlpha = 0.9; c.lineTo(pts[J].x, H); c.lineTo(pts[0].x, H); c.closePath(); c.fillStyle = "#070B0E"; c.fill();
+      c.beginPath(); pts.forEach((p, j) => (j ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.globalAlpha = 0.16 + 0.5 * i / 26; c.strokeStyle = AC; c.lineWidth = 2.5; c.stroke(); }
+    c.globalAlpha = 1;
+  },
+  // órbitas inclinadas con puntos que las recorren
+  orbitas(c, lt, b, fx, t) {
+    const cam = camB([0, 4.2, 12], [0, 2.6, 0], 50, fx), C0 = [0, 2.6, 0], r = azar(semillaDe(b));
+    halo(c, cam, C0, 3.2, rgba(AC, 0.38), 1);
+    for (let i = 0; i < 7; i++) { const R = 1.5 + i * 0.75, inc = (r() - 0.5) * 1.5, gi = r() * 6.28, v = (1.5 / R) * (r() < 0.5 ? -1 : 1), P = a => { const y = Math.sin(a) * Math.sin(inc) * R; return v3.rotY([Math.cos(a) * R, C0[1] + y, Math.sin(a) * Math.cos(inc) * R], gi, C0); };
+      let q = P(0); for (let k = 1; k <= 56; k++) { const n = P(k / 56 * 6.283); linea3d(c, cam, q, n, { color: AC, grosor: 1.8, alfa: 0.32 }); q = n; }
+      const a = lt * v * 1.6 + i; for (let k = 0; k < 9; k++) punto3d(c, cam, P(a - Math.sign(v) * k * 0.06), 0.085 * (1 - k / 11), { color: k ? AC : BLANCO, alfa: 1 - k / 9, brillo: k ? 0 : 14 }); }
+  },
+  // franjas diagonales que se deslizan
+  franjas(c, lt, b, fx) {
+    const k = (fx.entra || 0) * 260 - (fx.sale || 0) * 260, r = azar(semillaDe(b));
+    c.save(); c.translate(CX, Y(920, 520)); c.rotate(-0.42);
+    for (let i = 0; i < 15; i++) { const y = -1150 + i * 165, v = (r() - 0.5) * 260, w = 380 + r() * 900, x = ((r() * 2600 + lt * v * 1.4 + k * (i % 2 ? 1 : -1)) % 2600 + 2600) % 2600 - 1300, al = 14 + r() * 92;
+      const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, rgba(AC, 0)); g.addColorStop(0.5, rgba(AC, 0.1 + r() * 0.26)); g.addColorStop(1, rgba(AC, 0)); c.fillStyle = g; c.fillRect(x - w / 2, y, w, al); }
+    c.restore();
+  },
+  // trama de puntos que late desde el centro
+  trama(c, lt) {
+    c.save(); c.fillStyle = AC;
+    for (let y = 60; y < H; y += 54) for (let x = 27 + (Math.round(y / 54) % 2) * 27; x < W; x += 54) { const d = Math.hypot(x - CX, y - Y(920, 520)), q = 0.5 + 0.5 * Math.sin(d * 0.011 - lt * 4.2), f = clamp(d / 900);
+      c.globalAlpha = (0.1 + 0.4 * q * f) * clamp((y - Y(330, 150)) / 160, 0.25, 1); c.beginPath(); c.arc(x, y, 2 + 13 * q * f, 0, 6.283); c.fill(); }
+    c.restore();
+  },
+};
+
+// ---------------------------------------------------------------- escenas 3D (three.js)
+const AVISOS = window.__avisos = [];
+let MOTOR3D = null, GL3D = null, perdida = false;
+function prepararEscenas3d() {
+  const ow = Y(54, 96), oh = Y(96, 54), ojo = document.createElement("canvas"); ojo.width = ow; ojo.height = oh;
+  const oc = ojo.getContext("2d", { willReadFrequently: true });
+  D.beats.forEach((b, i) => {
+    if (b.tipo !== "escena3d") return;
+    try {
+      if (D.sin3d) throw new Error(D.sin3d);
+      if (!window.E3D || !E3D.escenas[b.escena]) throw new Error("no se pudo armar");
+      if (!MOTOR3D) {
+        GL3D = document.createElement("canvas"); GL3D.width = W; GL3D.height = H;
+        GL3D.addEventListener("webglcontextlost", () => { perdida = true; });
+        MOTOR3D = E3D.crearMotor(GL3D, D.tomas || 64);
+        const gl = MOTOR3D.renderer.getContext(), x = gl.getExtension("WEBGL_debug_renderer_info");
+        const gpu = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : "";
+        window.__gpu = gpu;
+        if (/swiftshader|llvmpipe|basic render/i.test(gpu)) { MOTOR3D = null; throw new Error("no hay tarjeta de video: " + gpu); }
+      }
+      window.__errorShader = "";
+      b._e = E3D.escenas[b.escena](MOTOR3D, { ...b, m: b.m || {}, dur: dur(b) }, D);
+      for (const u of [0.04, 0.5, 0.96]) {                 // que de verdad dibuje algo, antes de capturar cientos de cuadros
+        MOTOR3D.dibujar(b._e, dur(b) * u);
+        oc.drawImage(GL3D, 0, 0, ow, oh);
+        const px = oc.getImageData(0, 0, ow, oh).data; let s = 0, s2 = 0, n = ow * oh;
+        for (let k = 0; k < px.length; k += 4) { const l = (px[k] + px[k + 1] + px[k + 2]) / 3; s += l; s2 += l * l; }
+        const media = s / n, desv = Math.sqrt(Math.max(0, s2 / n - media * media));
+        if (window.__errorShader) throw new Error("shader: " + window.__errorShader);
+        if (perdida) throw new Error("se perdió la tarjeta de video");
+        if (media < 4 || media > 250 || desv < 3) throw new Error(`sale en blanco o en negro a los ${(dur(b) * u).toFixed(1)} s`);
+      }
+    } catch (e) {
+      AVISOS.push(`escena 3D «${b.escena}»: ${e.message}; en su lugar sale un texto`);
+      const txt = (b.lineas || []).map(l => (typeof l === "string" ? l : l.texto)).slice(0, 3);
+      const otro = b.respaldo || (txt.length ? { tipo: "titular", lineas: txt, acento: b.acento } : { tipo: "ambiente" });
+      D.beats[i] = { titulo: b.titulo, orden: (b.orden || 0) + 5, ...otro, t0: b.t0, t1: b.t1, m: b.m };
+    }
+  });
+}
+
+// ---------------------------------------------------------------- imágenes propias (tipo «foto»)
+const IMGS = {};
+const cargarImagenes = () => Promise.all(Object.entries(D.imagenes || {}).map(([n, src]) => new Promise(ok => {
+  const i = new Image(); i.onload = () => { IMGS[n] = i; ok(); }; i.onerror = () => { AVISOS.push(`no se pudo leer la imagen «${n}»`); ok(); }; i.src = src; })));
+// Un golpe de letras: centrado en vertical; en horizontal empieza en la orilla de la columna izquierda y se achica hasta caber.
+const TAM = HZ ? 132 : 150, RENGLON = Y(465, 384);
+function golpe(c, txt, y, op) {
+  if (!HZ) return texto(c, txt, 540, y, { ...op, tam: Math.min(TAM, Math.floor(880 / Math.max(1, txt.length * 0.72))) });
+  const w = SK.ancho(c, txt, TAM), k = Math.min(1, COL / w); texto(c, txt, IZQ + w * k * op.escala / 2, y, { ...op, tam: Math.floor(TAM * k), giro: op.giro * 0.7 });
+}
+// oscurece (o aclara, según el estilo) el lado de las letras para que se lean
+function velo(c, color, paradas) {
+  const g = HZ ? c.createLinearGradient(0, 0, 1180, 0) : c.createLinearGradient(0, 0, 0, 900); paradas.forEach(([p, a]) => g.addColorStop(p, `rgba(${color},${a})`));
+  c.fillStyle = g; if (HZ) c.fillRect(0, 0, 1180, H); else c.fillRect(0, 0, W, 900);
+}
+const golpes = (c, lt, b, y0, paso) => { const L = (b.lineas || []).slice(0, 3), acento = b.acento != null ? b.acento : L.length - 1;
+  L.forEach((txt, i) => { const g = SK.golpe(lt, M(b, "l" + i, 0.3 + i * 0.35), 0.18, 1.8);
+    golpe(c, txt, y0 + i * paso, { color: i === acento ? AC : BLANCO, tinta: "#06080B", grosor: 16, alfa: g.alfa, escala: g.escala, giro: -0.035 }); }); };
+
+// ---------------------------------------------------------------- tipos de plano
+const TIPOS = {
+  // imagen propia con acercamiento lento; lado: hacia dónde se mueve (-1 izquierda, 1 derecha)
+  foto(c, lt, b, fx) {
+    const im = IMGS[b.imagen]; if (!im) return TIPOS.ambiente(c, lt, b, fx, lt);
+    const u = lt / dur(b);
+    if (HZ && im.width < im.height * 1.2) {              // foto parada en video horizontal: completa a la derecha, y de fondo ella misma borrosa
+      const q = Math.max(W / im.width, H / im.height) * 1.15, e = Math.min(860 / im.width, 790 / im.height) * (1 + 0.05 * u + (fx.sale || 0) * 0.1), a = im.width * e, l = im.height * e;
+      c.save(); c.filter = "blur(38px) brightness(.55)"; c.drawImage(im, (W - im.width * q) / 2, (H - im.height * q) / 2, im.width * q, im.height * q); c.filter = "none";
+      c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 46; c.shadowOffsetY = 14; c.drawImage(im, 1340 - a / 2, 466 - l / 2, a, l); c.restore();
+      return golpes(c, lt, b, RENGLON, 142);
+    }
+    const k = Math.max(W / im.width, H / im.height) * (1.04 + 0.10 * u + (fx.sale || 0) * 0.2), w = im.width * k, h = im.height * k, sobra = (w - W) / 2;
+    c.drawImage(im, (W - w) / 2 - sobra * 0.8 * (u - 0.5) * (b.lado || 1), (H - h) / 2, w, h);
+    velo(c, "4,6,9", [[0, .72], [1, 0]]);
+    golpes(c, lt, b, HZ ? RENGLON : RENGLON - (b.sube || 0) * 1.25, Y(165, 142));
+  },
+
+  // tarjeta final con el nombre del canal (marca.json)
+  cierre(c, lt, b, fx, t) {
+    const q = D.marca || {}, f = SK.tema().capas ? FONDOS.capas : FONDOS[b.fondo] || (D.estilo === "neon" ? FONDOS.piso : FONDOS.ondas); f(c, lt, b, fx, t);
+    const g = SK.golpe(lt, 0.12, 0.25, 1.5), n = String(q.nombre || "");
+    texto(c, n, CX, Y(860, 420), { tam: Math.min(170, Math.floor(Y(900, 1500) / Math.max(1, n.length * 0.66))), color: BLANCO, tinta: "#06080B", grosor: 14, alfa: g.alfa, escala: g.escala, giro: -0.03 });
+    rotulo(c, q.cierre, CX, Y(1040, 594), { tam: 46, color: AC, alfa: tramo(lt, 0.45, 0.8), cinta: true });
+    rotulo(c, q.usuario, CX, Y(1120, 676) + (SK.tema().capas ? 10 : 0), { tam: 40, alfa: tramo(lt, 0.65, 1.0) });
+  },
+
+  // escena en three.js hecha para este video; encima, el golpe de texto y/o una cifra que cuenta
+  escena3d(c, lt, b, fx) {
+    if (perdida) throw new Error("se perdió la tarjeta de video");
+    MOTOR3D.dibujar(b._e, lt);
+    const k = 1 + (fx.entra || 0) * 0.16 + (fx.sale || 0) * 0.3;
+    c.save(); c.translate(W / 2, H / 2); c.scale(k, k); c.drawImage(GL3D, -W / 2, -H / 2, W, H); c.restore();
+    const { velo: tono, fuerza } = SK.tema(), f = fuerza * Y(1, 0.85); velo(c, tono, [[0, f], [0.55, f * 0.47], [1, 0]]);
+    const L = (b.lineas || []).map(l => (typeof l === "string" ? { texto: l } : l)), n = L.length, acento = b.acento != null ? b.acento : n - 1;
+    L.forEach((l, i) => {
+      const e = SK.golpe(lt, M(b, "l" + i, 0.3 + i * 0.35), 0.18, 1.8), fin = l.hasta ? M(b, l.hasta, 1e9) : 1e9;
+      const alfa = e.alfa * (1 - tramo(lt, fin - 0.18, fin)), r = l.fila != null ? l.fila : i;
+      golpe(c, l.texto, HZ ? RENGLON + r * 142 : RENGLON - (b.sube || 0) * 1.25 + r * (b.sube ? 148 : 165), { color: l.acento || i === acento ? AC : BLANCO, tinta: "#06080B",
+                                                                         grosor: 16, alfa, escala: e.escala, giro: -0.035 });
+    });
+    // rótulos pegados a un punto de la escena (b.rotulos: {texto, ancla, marca}; el punto sale de esc.anclas)
+    (b.rotulos || []).forEach((q, i) => { const f = (b._e.anclas || {})[q.ancla], a = tramo(lt, M(b, q.marca, 0.4) + i * 0.18, M(b, q.marca, 0.4) + i * 0.18 + 0.3); if (!f || a <= 0) return;
+      const p = f().project(MOTOR3D.cam), x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H, fin = HZ ? Math.min(W - 60 - SK.ancho(c, q.texto, 62) / 2, x + 190 + SK.ancho(c, q.texto, 62) / 2) : 800, u = ease.out(a);
+      c.save(); c.globalAlpha = a; c.strokeStyle = AC; c.lineWidth = 5; c.beginPath(); c.moveTo(x, y); c.lineTo(lerp(x, HZ ? fin : fin - 120, u), y - 60 * u); c.stroke(); c.fillStyle = AC; c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill(); c.restore();
+      texto(c, q.texto, fin, y - 105, { tam: 62, color: i ? BLANCO : AC, tinta: "#06080B", grosor: 13, alfa: a, escala: 1.3 - 0.3 * u, giro: -0.035 }); });
+    const q = b.cuenta;
+    if (q) { const t0 = M(b, "inicio", 0.2), tf = M(b, "fin", Math.min(dur(b) * 0.6, 2.2)), u = ease.outQuint(tramo(lt, t0, tf)), a = +q.a || 0, de = +q.de || 0;
+      cifra(c, (q.prefijo || "") + fmt(u >= 1 ? a : de + (a - de) * u, q.decimales || 0) + (q.sufijo || ""), q.unidad || "", lt, t0, { ...LADO, y: Y(500, 400), tam: 180 }); }
+  },
+
+  // fondo de partículas con rótulos flotando: «solo gas frío», un ambiente para una frase sin dato
+  ambiente(c, lt, b, fx, t) {
+    const cam = camB(orbita([0, 0, 0], 10, 3.4, 0.35 + lt * 0.05), [0, 1.8, 0], 50, fx);
+    suelo(c, cam, { tam: 14, color: "#1d3a40", alfa: 0.9 });
+    const col = colorDe(b.color || "gas");
+    AMBIENTE.forEach(q => punto3d(c, cam, deriva(q, t), 0.026 * q.s, { color: col, alfa: q.a }));
+    (b.etiquetas || []).slice(0, 4).forEach((txt, i) => {
+      const s = cam.proyectar(deriva({ p: [[-2.5, 3.2, 1], [2.2, 2.1, -1.5], [0.4, 4.2, -3], [-1, 1.5, 2]][i], f: i * 2 }, t));
+      const m = txt.length * 13 + 60;                                            // que no se corte en las orillas
+      if (s) rotulo(c, txt, clamp(s.x, m, W - 100 - m), s.y, { tam: 34, color: col, alfa: 0.75 });
+    });
+  },
+
+  // cifra grande que cuenta hasta su valor; nota opcional debajo
+  contador(c, lt, b, fx, t) {
+    const cam = camB(orbita([0, 0, 0], 9, 3.2, 0.2 + lt * 0.07), [0, 1.2, 0], 50, fx, { cy: 640 });
+    suelo(c, cam, { tam: Y(12, 20), color: "#1d3a40", alfa: 0.85 });
+    polvo(c, cam, t, colorDe(b.color || "gas"));
+    const t0 = M(b, "inicio", 0.15), tf = M(b, "fin", Math.min(dur(b) * 0.6, 2.2));
+    const u = ease.outQuint(tramo(lt, t0, tf)), de = +b.de || 0, a = +b.valor || 0;
+    const pulso = tramo(lt, tf, tf + 0.7);
+    circulo3d(c, cam, [0, 0.02, 0], 1.6 + pulso * 1.2, { alfa: 1 - pulso * 0.8, grosor: 4 });
+    halo(c, cam, [0, 0.1, 0], 2.2, rgba(AC, 0.45), 0.6 + 0.4 * (1 - pulso));
+    const v = u >= 1 ? a : de + (a - de) * u;
+    const num = b.formato === "anio" ? String(Math.round(v)) : fmt(v, b.decimales || 0);   // años sin coma: 2030
+    cifra(c, (b.prefijo || "") + num + (b.sufijo || ""), b.unidad || "", lt, t0, { y: Y(640, 420), tam: 210 });
+    rotulo(c, b.nota, CX, Y(880, 668), { tam: 42, alfa: tramo(lt, M(b, "nota", tf), M(b, "nota", tf) + 0.3) });
+  },
+
+  // línea del tiempo en 3D a escala lineal: inicio, puntos con etiqueta, tramo que se llena y contador
+  linea_tiempo(c, lt, b, fx, t) {
+    const pts = b.puntos || [], hasta = +b.hasta || Math.max(1, ...pts.map(p => +p.en || 0));
+    const X0 = -6, K = 18 / hasta, X = v => X0 + v * K;
+    const ld = +b.llenar_desde || 0, lh = b.llenar_hasta != null ? +b.llenar_hasta : Math.max(0, ...pts.map(p => +p.en || 0));
+    const foco = X(lh), mid = (X0 + foco) / 2, span = Math.max(0.4, foco - X0);
+    const cerca = { pos: [mid + 0.4, 1.1 + span * 0.12, Math.max(Y(4.7, 3.4), span * Y(1.7, 0.86))], mira: [mid, Y(0.62, 0.4), 0] };
+    const lejos = { pos: [-11.5, 5.2, 7.5], mira: [4.5, 0.2, 0] };
+    const camino = b.camino || (span < 4 ? "cerca" : "lejos");
+    const uc = camino === "cerca_a_lejos" ? ease.inOut(tramo(lt, 0, 1.8)) : (camino === "lejos" ? 1 : 0);
+    const cam = camB(v3.lerp(cerca.pos, lejos.pos, uc), v3.lerp(cerca.mira, lejos.mira, uc), 50, fx, { cy: lerp(690, 480, uc) });
+    suelo(c, cam, { tam: 16, centro: [X0 + 6, 0, 0], color: PISO, alfa: 0.85 });
+    const t0 = M(b, "inicio", 0.25), tf = M(b, "fin", Math.min(dur(b) * 0.65, 2.4));
+    const u = ease.inOut(tramo(lt, t0, tf)), xf = X(ld + (lh - ld) * u);
+    linea3d(c, cam, [X0, 0.02, 0], [X(hasta) + 3, 0.02, 0], { color: "#2b4a50", grosor: 2.5 });
+    if (ld > 0) linea3d(c, cam, [X0, 0.03, 0], [X(ld), 0.03, 0], { color: AC, grosor: 5, brillo: 16 });
+    if (u > 0) { linea3d(c, cam, [X(ld), 0.03, 0], [xf, 0.03, 0], { color: AC, grosor: 5, brillo: 16 });
+                 halo(c, cam, [xf, 0.05, 0], 0.6, rgba(AC, 0.9)); punto3d(c, cam, [xf, 0.05, 0], 0.06, { color: BLANCO }); }
+    const pulso = b.m && b.m.origen != null ? tramo(lt, b.m.origen, b.m.origen + 0.8) : 0;
+    halo(c, cam, [X0, 0.05, 0], 0.65 + pulso * 1.1, "rgba(242,160,61,0.95)", 1 - pulso * 0.3);
+    punto3d(c, cam, [X0, 0.05, 0], 0.055, { color: "#FFE9C4" });
+    if (pulso > 0) circulo3d(c, cam, [X0, 0.05, 0], 0.2 + pulso * 0.9, { color: CALIDO, alfa: 1 - pulso, grosor: 3 });
+    const o = cam.proyectar([X0, -0.1, 0]);
+    if (o && b.inicio) rotulo(c, b.inicio, o.x, o.y + 40, { tam: 28, color: CALIDO });
+    pts.forEach(p => {
+      const xp = X(+p.en || 0), visible = (+p.en || 0) <= ld + (lh - ld) * u + 1e-9;
+      if (!visible || !p.etiqueta) return;
+      const h = 0.5;
+      linea3d(c, cam, [xp, 0.03, 0], [xp, 0.03 + h, 0], { color: AC, grosor: 4, brillo: 18 });
+      const s = cam.proyectar([xp, 0.03 + h, 0]);
+      if (s) etiqueta(c, p.etiqueta, s.x, s.y - 34, { tam: 30 });
+    });
+    const cu = b.cuenta;
+    if (cu) cifra(c, (cu.prefijo || "") + fmt((+cu.de || 0) + ((+cu.a || 0) - (+cu.de || 0)) * u, cu.decimales || 0) + (cu.sufijo || ""),
+                  cu.unidad || "", lt, t0, { tam: Y(180, 150), y: Y(560, 318) });
+    rotulo(c, b.nota, CX, Y(735, 506), { tam: 40, alfa: b.m && b.m.nota != null ? tramo(lt, b.m.nota, b.m.nota + 0.3) : 0 });
+  },
+
+  // frase en letras gigantes que golpean: «OJO CON / ESTE DATO»
+  titular(c, lt, b, fx, t) {
+    const nf = Object.keys(FONDOS).filter(n => n !== "capas"), f = SK.tema().capas ? FONDOS.capas : FONDOS[b.fondo] || FONDOS[nf[((b.orden || 0) + semillaDe({ titulo: D.video || D.eyebrow })) % nf.length]];
+    f(c, lt, b, fx, t);
+    const fl = 1 - tramo(lt, 0, 0.5);
+    if (fl > 0) { c.save(); c.globalAlpha = fl * 0.3; c.fillStyle = AC; c.fillRect(0, 0, W, H); c.restore(); }
+    const L = (b.lineas || []).slice(0, 3), n = L.length, acento = b.acento != null ? b.acento : n - 1;
+    const paso = Math.min(0.35, dur(b) / (n + 1));
+    L.forEach((txt, i) => {
+      const g = SK.golpe(lt, M(b, "l" + i, i * paso), 0.18, 1.8);
+      const tam = Math.min(Y(170, n > 2 ? 152 : 178), Math.floor(Y(880, 1400) / Math.max(1, txt.length * 0.72)));   // cabe en 880 px (fuera de la franja de TikTok)
+      texto(c, txt, CX, Y(920, n > 2 ? 556 : 530) + (i - (n - 1) / 2) * Y(190, n > 2 ? 178 : 202), { tam, color: i === acento ? AC : BLANCO, tinta: "#06080B",
+                                                          grosor: 14, alfa: g.alfa, escala: g.escala, giro: -0.04 });
+    });
+  },
+
+  // un volumen que se llena de partículas mientras cuenta una cifra enorme
+  particulas(c, lt, b, fx, t) {
+    const cam = camB(orbita([0, 2.6, 0], 13.5, 5.2, 1.2 + lt * 0.1), [0, Y(4.4, 2.6), 0], 52, fx, { cx: 1300, cy: 420, lejos: 0.74 });
+    const tf = M(b, "fin", Math.min(dur(b) * 0.7, 1.6)), uc = ease.inOut(tramo(lt, 0.1, tf));
+    const PARTICULAS = nubeDe(b);
+    suelo(c, cam, { tam: 12, color: PISO, alfa: 0.7 });
+    const n = Math.min(PARTICULAS.length, Math.round(lerp(80, PARTICULAS.length + 260, uc)));
+    c.save(); c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < n; i++) {
+      let p = PARTICULAS[i];
+      { const caen = ease.out(clamp((uc * (PARTICULAS.length + 260) - i) / 260)); p = v3.rotY([p[0], lerp(7.5, p[1], caen), p[2]], lt * 0.12); }
+      punto3d(c, cam, p, 0.034, { color: i % 9 ? claro(AC, 0.45) : BLANCO, alfa: 0.6, minimo: 0.8 });
+    }
+    c.restore();
+    const a = +b.valor || 0, paso = +b.redondeo || (a >= 1e10 ? 1e9 : 1);
+    if (b.valor != null) cifra(c, (b.prefijo || "") + fmt(uc >= 1 ? a : Math.round(a * uc / paso) * paso, b.decimales || 0), "", lt, 0.1, { ...LADO, tam: Y(96, 130), y: Y(470, 420) });
+    rotulo(c, b.unidad, CX, Y(555, 530), { ...LADO, tam: 46, color: AC, alfa: tramo(lt, M(b, "unidad", tf), M(b, "unidad", tf) + 0.25) });
+  },
+
+  // compara dos cantidades: «volumen» = cubos con esquina común (lado ∝ raíz cúbica); «barras» = alturas ∝ valor
+  comparacion(c, lt, b, fx, t) {
+    const A = b.a || {}, B = b.b || {}, va = Math.max(1e-9, +A.valor || 1), vb = Math.max(1e-9, +B.valor || 1);
+    const tc = M(b, "crece", Math.min(0.6, dur(b) * 0.3)), ug = ease.out(tramo(lt, tc, tc + 1.1));
+    if ((b.modo || "volumen") === "volumen") {
+      const L1 = 1.15, L2 = L1 * Math.cbrt(vb / va), L = lerp(L1, L2, ug), esc = Math.min(1, 5.34 / Math.max(L1, L2));
+      const l1 = L1 * esc, l2 = L2 * esc, l = L * esc;
+      const centro = [l2 / 2, l2 / 2 * 0.95, -l2 / 2];
+      const cam = camB(v3.add(centro, [lerp(-4, -6, tramo(lt, 0, 3)), 4.6, 17]), v3.add(centro, [0, 0.55, 0]), 50, fx, { cx: 1290, cy: 530, lejos: 0.74 });
+      suelo(c, cam, { tam: 10, centro: [l2 / 2, 0, -l2 / 2], color: PISO, alfa: 0.7 });
+      cubo(c, cam, [l1 / 2, l1 / 2, -l1 / 2], l1, { color: GRIS, brillo: 6, grosor: 3, u: ease.out(tramo(lt, 0, 0.5)) });
+      cubo(c, cam, [l / 2, l / 2, -l / 2], l, { color: AC, grosor: 3.5, alfa: tramo(lt, tc - 0.2, tc) });
+      const sa = cam.proyectar([l1 / 2, l1 + 0.1, -l1 / 2]);
+      if (sa) rotulo(c, A.etiqueta, sa.x, sa.y - 34, { tam: 34, color: GRIS, alfa: tramo(lt, 0.2, 0.6), max: 420 });
+      const sb = cam.proyectar([l * 0.7, 0.45, 0]);
+      if (sb && ug > 0.6) etiqueta(c, B.etiqueta, sb.x, sb.y, { alfa: tramo(ug, 0.6, 1) });
+    } else {
+      const hmax = 3.6, ha = hmax * va / Math.max(va, vb), hb = hmax * vb / Math.max(va, vb);
+      const cam = camB(orbita([0, 0, 0], 14, 4.4, -0.25 + lt * 0.05), [0, 1.8, 0], 50, fx, { cx: 1290, cy: 510, lejos: 0.62 });
+      suelo(c, cam, { tam: 10, color: PISO, alfa: 0.8 });
+      [[-1.4, ha * (vb >= va ? 1 : ug), GRIS, A], [1.4, hb * (vb >= va ? ug : 1), AC, B]].forEach(([x, h, col, it]) => {
+        barra3d(c, cam, x, Math.max(0.02, h), 0.9, col);
+        const s = cam.proyectar([x, -0.15, 0.45]);
+        if (s) rotulo(c, it.etiqueta, s.x, s.y + 30, { tam: 32, color: col, max: 420 });
+      });
+    }
+    cifra(c, b.texto || "", b.subtexto || "", lt, M(b, "texto", tc + 0.6), { ...LADO, tam: 170, y: Y(470, 420) });
+  },
+
+  // 2-4 plataformas con números («dos cambios clave») y etiquetas opcionales
+  numeros(c, lt, b, fx, t) {
+    const cam = camB(orbita([0, 0, 0], 11.5, 4.2, 0.1 + lt * 0.05), [0, 1.5, 0], 50, fx, { cy: 510, lejos: (b.items || []).length > 2 ? 0.9 : 0.78 });
+    suelo(c, cam, { tam: Y(12, 18), color: PISO, alfa: 0.8 });
+    const items = (b.items || ["1", "2"]).slice(0, 4), n = items.length, sep = HZ ? (n <= 2 ? 5.2 : 3.9) : n <= 2 ? 3.4 : 2.6;
+    const ta = M(b, "aparece", 0.5);
+    if (n > 2 && !HZ) {                             // 3 o 4 no caben a lo ancho en vertical: van en renglones, cada uno con su etiqueta
+      const paso = Math.min(250, 780 / n);
+      items.forEach((txt, i) => {
+        const te = M(b, "e" + i, ta + 0.3 + i * 0.6), g = SK.golpe(lt, te, 0.2, 1.6), y = 850 + (i - (n - 1) / 2) * paso, u = ease.out(tramo(lt, te - 0.1, te + 0.4));
+        c.save(); c.strokeStyle = AC; c.lineWidth = 4; c.globalAlpha = 0.9 * u; c.beginPath(); c.ellipse(225, y + 62, 96, 24, 0, 0, 6.283 * u); c.stroke(); c.restore();
+        const r = c.createRadialGradient(225, y + 40, 5, 225, y + 40, 190); r.addColorStop(0, rgba(AC, 0.34 * u)); r.addColorStop(1, rgba(AC, 0)); c.fillStyle = r; c.fillRect(0, y - 160, 460, 400);
+        texto(c, txt, 225, y, { tam: 150, color: BLANCO, tinta: "#06080B", grosor: 14, alfa: g.alfa, escala: g.escala });
+        const e = (b.etiquetas || [])[i] || ""; c.save(); c.font = `800 54px ${SK.FUENTES.body}`;
+        const w = c.measureText(e).width; if (w > 580) c.font = `800 ${Math.floor(54 * 580 / w)}px ${SK.FUENTES.body}`;
+        c.globalAlpha = u; c.fillStyle = BLANCO; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(e, 370 + (1 - u) * 60, y + 8); c.restore();
+      });
+      return;
+    }
+    items.forEach((txt, i) => {
+      const x = (i - (n - 1) / 2) * sep, t0 = M(b, "n" + i, ta + (i - (n - 1)) * 0.25), u = ease.out(tramo(lt, t0 - 0.1, t0 + 0.4));
+      circulo3d(c, cam, [x, 0.02, 0], 1.0, { u, grosor: 4 });
+      circulo3d(c, cam, [x, 0.02, 0], 0.7, { u, grosor: 2, alfa: 0.5 });
+      halo(c, cam, [x, 0.1, 0], 1.5 * u, rgba(AC, 0.5));
+      const s = cam.proyectar([x, 1.7, 0]);
+      if (s) { const g = SK.golpe(lt, t0, 0.2, 1.6);
+               texto(c, txt, s.x, s.y, { tam: n <= 2 ? 230 : 170, color: BLANCO, tinta: "#06080B", grosor: 14, alfa: g.alfa, escala: g.escala }); }
+      const e = (b.etiquetas || [])[i], se = cam.proyectar([x, -0.2, 1.0]);
+      if (e && se) rotulo(c, e, HZ ? se.x : clamp(se.x, 240, 770), Math.min(se.y + 26, Y(1285, 850)), { tam: 38, alfa: tramo(lt, M(b, "e" + i, t0 + 0.3), M(b, "e" + i, t0 + 0.3) + 0.3), max: 380 });
+    });
+  },
+
+  // personitas (peones): n figuras, k resaltadas en el color del tema; texto grande opcional («1 de cada 3»)
+  personas(c, lt, b, fx, t) {
+    const n = Math.min(40, Math.max(1, b.n || 10)), k = Math.min(n, b.destacadas || 0);
+    const cols = Math.min(8, Math.ceil(Math.sqrt(n * 2))), filas = Math.ceil(n / cols), sep = 1.25;
+    const cam = camB(orbita([0, 0, -filas * sep / 2 + 0.6], 7 + cols * 1.1, 6.8, 0.05 + lt * 0.04), [0, 0.2, -filas * sep / 2 + 0.6], 50, fx, { cx: 1300, cy: 610, lejos: 0.56 });
+    suelo(c, cam, { tam: 10, color: PISO, alfa: 0.7 });
+    const td = M(b, "destaca", Math.min(dur(b) * 0.45, 1.6));
+    for (let i = 0; i < n; i++) {
+      const fila = Math.floor(i / cols), col = i % cols;
+      const x = (col - (cols - 1) / 2) * sep, z = -fila * sep;
+      const u = ease.out(tramo(lt, 0.05 + i * 0.025, 0.35 + i * 0.025));
+      if (u <= 0) continue;
+      const es = i < k && lt >= td, color = es ? AC : GRIS;
+      const hb = 0.8 * u;
+      circulo3d(c, cam, [x, 0.02, z], 0.26, { color, grosor: 3, brillo: es ? 10 : 0, alfa: 0.9, n: 24 });
+      poligono3d(c, cam, [[x - 0.2, 0.03, z], [x + 0.2, 0.03, z], [x + 0.09, hb, z], [x - 0.09, hb, z]], { relleno: color, alfa: 0.95 });
+      punto3d(c, cam, [x, hb + 0.18, z], 0.18 * u, { color, brillo: es ? 16 : 0 });
+      if (es) halo(c, cam, [x, 0.3, z], 0.6, rgba(AC, 0.5));
+    }
+    cifra(c, b.texto || "", b.subtexto || "", lt, M(b, "texto", td), { ...LADO, tam: 160, y: Y(520, 420) });
+  },
+
+  // barras 3D que crecen, con su valor encima (máx. 5)
+  barras(c, lt, b, fx, t) {
+    const L = (b.barras || []).slice(0, 5), n = L.length, max = Math.max(1e-9, ...L.map(x => +x.valor || 0));
+    const cam = camB(orbita([0, 0, 0], 14, 4.6, -0.2 + lt * 0.05), [0, 1.9, 0], 50, fx, { cx: n > 3 ? 1240 : 1290, cy: 510, lejos: 0.62 });
+    suelo(c, cam, { tam: 10, color: PISO, alfa: 0.8 });
+    const tc = M(b, "crece", 0.3), sep = n <= 3 ? 2.2 : 1.6;
+    L.forEach((it, i) => {
+      const x = (i - (n - 1) / 2) * sep, t0 = M(b, "b" + i, tc + i * 0.2), u = ease.out(tramo(lt, t0, t0 + 0.8));
+      const h = Math.max(0.02, 3.6 * (+it.valor || 0) / max * u), col = it.destacada ? AC : (it.color ? colorDe(it.color) : GRIS);
+      barra3d(c, cam, x, h, Math.min(1.1, sep * 0.55), col);
+      const s = cam.proyectar([x, h + 0.25, 0]);
+      if (s && u > 0) rotulo(c, fmt((+it.valor || 0) * u, it.decimales || 0) + (it.sufijo || b.sufijo || ""), s.x, s.y - 20,
+                             { tam: 40, color: BLANCO, alfa: tramo(u, 0.2, 0.6) });
+      const se = cam.proyectar([x, -0.2, 0.6]);
+      if (se) rotulo(c, it.etiqueta, se.x, se.y + 26, { tam: 30, color: col, max: sep * Y(120, 105) });
+    });
+    rotulo(c, b.unidad, CX, Y(520, 318), { ...LADO, tam: 40, color: AC, alfa: tramo(lt, tc, tc + 0.3) });
+  },
+};
+
+function barra3d(c, cam, x, h, w, col) {
+  const a = w / 2, P = (dx, y, dz) => [x + dx, y, dz];
+  const caras = [[P(-a, 0, a), P(a, 0, a), P(a, h, a), P(-a, h, a)], [P(a, 0, a), P(a, 0, -a), P(a, h, -a), P(a, h, a)],
+                 [P(-a, h, a), P(a, h, a), P(a, h, -a), P(-a, h, -a)]];
+  poligono3d(c, cam, caras[1], { relleno: col, alfa: 0.35 });
+  poligono3d(c, cam, caras[0], { relleno: col, alfa: 0.55, borde: col, grosor: 2, brillo: 12 });
+  poligono3d(c, cam, caras[2], { relleno: col, alfa: 0.85 });
+}
+
+// ---------------------------------------------------------------- composición
+function fondo() {
+  const g = ctx.createRadialGradient(CX, Y(860, 480), 80, CX, Y(900, 520), 1300);
+  const [f0, f1] = SK.tema().fondo; g.addColorStop(0, f0); g.addColorStop(1, f1);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function eyebrow() {
+  ctx.save(); if (HZ) ctx.translate(IZQ - 75, -36); const tira = !!SK.tema().capas;
+  if (tira) { ctx.font = `800 26px ${SK.FUENTES.body}`; ctx.letterSpacing = "3px"; const w = ctx.measureText(D.eyebrow).width + 32; SK.cinta(ctx, 72 + w / 2, 120, w, 30); ctx.letterSpacing = "0px"; }
+  ctx.fillStyle = AC; ctx.beginPath(); ctx.arc(84, 120, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.font = `800 26px ${SK.FUENTES.body}`; ctx.letterSpacing = "3px"; ctx.textBaseline = "middle";
+  ctx.fillStyle = tira ? SK.tema().dicha : "rgba(242,245,245,0.8)"; ctx.fillText(D.eyebrow, 104, 121);
+  ctx.restore();
+}
+// La firma va arriba a la derecha, chica. Se quita con "firma": false en marca.json; la portada nunca la lleva.
+function firma() {
+  ctx.save(); ctx.font = `800 26px ${SK.FUENTES.body}`; ctx.letterSpacing = "3px"; const larga = D.eyebrow ? ctx.measureText(D.eyebrow).width : 0; ctx.letterSpacing = "0px";
+  ctx.font = `700 24px ${SK.FUENTES.body}`; ctx.textAlign = "right"; ctx.textBaseline = "middle"; const x = Y(W - 72, W - 84), y = Y(121, 85), choca = D.borrador || larga + ctx.measureText(D.firma).width > x - 150;
+  ctx.shadowColor = "rgba(6,8,11,0.75)"; ctx.shadowBlur = 8; ctx.fillStyle = `rgba(242,245,245,${SK.tema().capas ? 0.95 : 0.72})`; ctx.fillText(D.firma, x, y + (choca ? 48 : 0));
+  ctx.restore();
+}
+function dibujarBeat(i, t, fx, alfa) {
+  const b = D.beats[i], f = TIPOS[b.tipo];
+  if (!f) return;
+  const capa = capas[fx.sale ? 1 : 0], c = capa.getContext("2d");
+  c.clearRect(0, 0, W, H);
+  f(c, t - b.t0, b, fx, t);
+  ctx.save(); ctx.globalAlpha = alfa; ctx.drawImage(capa, 0, 0); ctx.restore();
+}
+const AL_LADO = new Set(["escena3d", "foto", "particulas", "comparacion", "personas", "barras"]);   // en horizontal, título y letras a la izquierda
+window.renderAt = (t) => {
+  fondo();
+  let k = 0;
+  D.beats.forEach((b, i) => { if (t >= b.t0) k = i; });
+  const b = D.beats[k];
+  const lt = t - (b ? b.t0 : 0);
+  if (b) {
+    if (k > 0 && lt < TRANS && !b.corte) {
+      const u = ease.inOut(lt / TRANS);
+      const tapa = b.tipo === "escena3d" || b.tipo === "foto";      // si lo que entra cubre todo, lo que sale no se hace transparente: si no, se asoma el fondo negro
+      dibujarBeat(k - 1, t, { sale: u }, tapa ? 1 : 1 - u);
+      dibujarBeat(k, t, { entra: 1 - u }, u);
+    } else dibujarBeat(k, t, {}, 1);
+    SK.titulo(ctx, b.titulo, lt, !HZ ? { y: 300 - (b.sube || 0) } : AL_LADO.has(b.tipo) ? { y: 236, izq: IZQ, max: COL, tam: 60 } : { y: 166, max: 1400 });
+  }
+  if (D.eyebrow && !(b && b.tipo === "cierre")) eyebrow();
+  if (!(b && b.sin_karaoke)) SK.karaoke(ctx, D.palabras, t, { y: Y(1380, 948), acento: AC });
+  if (D.firma) firma();
+  if (D.borrador) { ctx.save(); ctx.font = "800 30px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; const x = W - 140, y = Y(120, 84); ctx.fillStyle = "rgba(6,8,11,.72)"; ctx.fillRect(x - 100, y - 26, 200, 52); ctx.fillStyle = "#F2F5F5"; ctx.fillText(D.borrador, x, y + 2); ctx.restore(); }
+};
+// Portada: un instante del video sin subtítulo ni letreros, con hasta tres renglones grandes (y, en horizontal, a la izquierda)
+window.portada = (t, { lineas = [], acento } = {}) => {
+  let k = 0; D.beats.forEach((b, i) => { if (t >= b.t0) k = i; });
+  const b = D.beats[k], L = lineas.slice(0, 3), ac = acento != null ? acento : L.length - 1, max = Y(920, 830), tope = Y(210, 230);
+  D.beats[k] = { ...b, titulo: "", lineas: [], rotulos: [], cuenta: null }; fondo(); dibujarBeat(k, t, {}, 1); D.beats[k] = b;
+  const { velo: tono, fuerza } = SK.tema(); velo(ctx, tono, [[0, fuerza * 0.9], [0.6, fuerza * 0.5], [1, 0]]);
+  const R = L.map(x => { const w = SK.ancho(ctx, x, tope), e = Math.min(1, max / w); return { x, w: w * e, tam: Math.floor(tope * e) }; }), alto = R.reduce((s, r) => s + r.tam * 1.06, 0);
+  let y = Y(300, Math.max(190, 560 - alto / 2));
+  R.forEach((r, i) => { y += r.tam * 0.53; texto(ctx, r.x, HZ ? IZQ - 10 + r.w / 2 : CX, y, { tam: r.tam, color: i === ac ? AC : BLANCO, tinta: "#06080B", grosor: 22, giro: -0.03 }); y += r.tam * 0.53; });
+  if (D.eyebrow) eyebrow();
+};
+SK.esperarFuentes(["26px", "120px"]).then(faltan => { faltan.forEach(n => AVISOS.push(`no se pudo cargar la letra «${n}»: revisa el nombre en fonts.google.com, o que haya internet`)); return cargarImagenes(); }).then(() => { prepararEscenas3d(); window.renderAt(0); window.__listo = true; });
+</script>
+</body>
+</html>

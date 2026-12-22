@@ -1,0 +1,10 @@
+node_modules/
+package-lock.json
+.env
+mis-videos/
+marca.json
+pruebas/salida/
+pruebas/*.jpg
+*.mp4
+*.wav
+*.mp3

@@ -1,0 +1,33 @@
+{
+ "titulo": "Una erupción puede enfriar la Tierra siglos",
+ "guion": "Una erupción como esta puede enfriar la Tierra durante siglos. La columna puede subir 35 kilómetros, el triple de lo que vuela un avión, y va cargada de azufre. Allá arriba, ese azufre se vuelve una neblina que le da la vuelta al planeta y refleja la luz del Sol. La Tierra se enfría, y en el Ártico crece el hielo sobre el mar. Como el hielo es blanco, refleja todavía más luz: el frío se alimenta solo, como una bola de nieve. Entonces los glaciares avanzan. Un estudio comparó 51 erupciones gigantes con 22 avances de glaciares de los últimos 12 mil años, y 18 coincidieron: no parece casualidad. Ojo con este dato: la erupción más fuerte no siempre es la que más enfría. Si la columna pesa demasiado, se desploma, y mucho azufre no llega hasta arriba. ¿Podría pasar hoy? Todavía no se sabe, porque el clima ya cambió. A mí me asombra que unos días de erupción puedan cambiar siglos enteros.",
+ "pregunta": "¿Qué te daría más miedo: la erupción o los siglos de frío? Comenta 1 o 2.",
+ "color": "ambar",
+ "datos": [
+  {"dato":"La columna del Pinatubo (1991) subió 35 km; un avión de pasajeros vuela a 11 km o menos: el triple","fuentes":["https://www.usgs.gov/news/volcano-watch-mountain-hole-ground-3-hours","https://en.wikipedia.org/wiki/1991_eruption_of_Mount_Pinatubo","https://en.wikipedia.org/wiki/Cruise_(aeronautics)"]},
+  {"dato": "51 erupciones y 22 avances de glaciares en 12 mil años; 18 coinciden", "fuentes": ["https://www.nature.com/articles/s41467-026-73492-4", "https://www.snf.ch/en/qKFsh5xN5NJjHtCV/news/how-volcanic-eruptions-threw-the-climate-out-of-balance"]},
+  {"dato": "Coinciden en el tiempo: el estudio no dice que esté demostrado", "fuentes": ["https://www.nature.com/articles/s41467-026-73492-4", "https://www.snf.ch/en/qKFsh5xN5NJjHtCV/news/how-volcanic-eruptions-threw-the-climate-out-of-balance"]},
+  {"dato": "La erupción más fuerte no siempre es la que más enfría", "fuentes": ["https://www.nature.com/articles/s41467-026-73492-4", "https://phys.org/news/2026-07-volcanic-eruptions-pacific-cooled-earth.html"]},
+  {"dato": "Si la columna pesa demasiado se desploma y llega menos azufre", "fuentes": ["https://www.snf.ch/en/qKFsh5xN5NJjHtCV/news/how-volcanic-eruptions-threw-the-climate-out-of-balance", "https://phys.org/news/2026-07-volcanic-eruptions-pacific-cooled-earth.html"]},
+  {"dato": "No se sabe si podría pasar hoy, porque el clima ya cambió", "fuentes": ["https://www.snf.ch/en/qKFsh5xN5NJjHtCV/news/how-volcanic-eruptions-threw-the-climate-out-of-balance", "https://phys.org/news/2026-07-volcanic-eruptions-pacific-cooled-earth.html"]}
+ ],
+ "portada": {"en": 2.2, "lineas": ["¿SIGLOS", "DE FRÍO?"], "acento": 1},
+ "descripcion": "Un estudio comparó 51 erupciones gigantes con 22 avances de glaciares, y 18 coincidieron. Así viaja la neblina de un volcán alrededor de la Tierra.",
+ "hashtags": ["ciencia", "volcanes", "clima", "animacion3d"],
+ "escaleta": [
+  {"tipo": "escena3d", "escena": "volcan", "plano": "erupcion", "titulo": "Una erupción como esta", "sube": 92, "lineas": ["ENFRÍA", "LA TIERRA", "¡SIGLOS!"], "acento": 2, "marcas": {"l0": "puede enfriar", "l1": "la tierra", "l2": "siglos"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "columna", "titulo": "La columna", "desde": "la columna puede", "corte": true, "lineas": [{"texto": "35 KILÓMETROS", "fila": 0}, {"texto": "3 VECES UN AVIÓN", "fila": 1}], "acento": 0, "rotulos": [{"texto": "UN AVIÓN", "ancla": "avion", "marca": "avion"}], "marcas": {"l0": "35 kilómetros", "l1": "el triple", "sube": "puede subir", "triple": "el triple", "avion": "un avión"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "techo", "titulo": "Lo que lleva arriba", "desde": "y va cargada", "corte": true, "lineas": ["AZUFRE"], "acento": 0, "marcas": {"l0": "azufre"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "neblina", "titulo": "El azufre", "desde": "allá arriba", "corte": true, "lineas": [{"texto": "UNA NEBLINA", "fila": 0, "hasta": "refleja"}, {"texto": "REFLEJA EL SOL", "fila": 0, "acento": true}], "acento": 1, "marcas": {"l0": "una neblina", "l1": "refleja", "nace": "se vuelve", "vuelta": "le da la vuelta", "refleja": "refleja"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "artico", "titulo": "La Tierra se enfría", "desde": "la tierra se enfría", "corte": true, "lineas": ["CRECE", "EL HIELO"], "acento": 1, "marcas": {"l0": "crece", "l1": "hielo", "crece": "en el ártico"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "blanco", "titulo": "El hielo es blanco", "desde": "como el hielo", "corte": true, "lineas": ["MÁS REFLEJO"], "acento": 0, "marcas": {"l0": "refleja todavía", "refleja": "refleja todavía"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "bola", "titulo": "Se alimenta solo", "desde": "el frío se alimenta", "corte": true, "lineas": ["COMO BOLA", "DE NIEVE"], "acento": 1, "marcas": {"l0": "como una bola", "l1": "nieve"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "glaciar", "titulo": "¿Y luego?", "desde": "entonces los glaciares", "corte": true, "lineas": ["LOS GLACIARES", "AVANZAN"], "acento": 1, "marcas": {"l0": "glaciares", "l1": "avanzan", "avanza": "glaciares"}},
+  {"tipo": "numeros", "titulo": "El estudio comparó", "desde": "un estudio comparó", "items": ["51", "22"], "etiquetas": ["Erupciones", "Avances de hielo"], "marcas": {"aparece": "comparó", "n0": "51", "e0": "erupciones", "n1": "22", "e1": "avances"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "cuenta", "titulo": "Avances que coinciden", "desde": "y 18 coincidieron", "corte": true, "lineas": ["18 DE 22"], "acento": 0, "marcas": {"l0": "18", "prende": "18"}},
+  {"tipo": "titular", "titulo": "Lo que casi nadie sabe", "desde": "ojo con este", "lineas": ["OJO CON ESTO", "MÁS FUERTE", "NO ES MÁS FRÍO"], "acento": 2, "marcas": {"l0": "ojo con", "l1": "más fuerte", "l2": "no siempre"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "desploma", "titulo": "Si pesa demasiado", "desde": "si la columna pesa", "corte": true, "lineas": [{"texto": "SE DESPLOMA", "fila": 0}], "acento": 0, "marcas": {"l0": "se desploma", "cae": "pesa demasiado"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "hoy", "titulo": "¿Podría pasar hoy?", "desde": "podría pasar hoy", "corte": true, "lineas": ["NO SE SABE"], "acento": 0, "marcas": {"l0": "no se sabe", "pulso": "hoy"}},
+  {"tipo": "escena3d", "escena": "volcan", "plano": "final", "titulo": "¿Tú qué dices?", "desde": "a mí me asombra", "corte": true, "lineas": ["1. LA ERUPCIÓN", "2. SIGLOS DE FRÍO"], "acento": 1, "marcas": {"l0": "la erupción o", "l1": "los siglos de frío", "erup": "la erupción o", "frio": "los siglos de frío"}}
+ ]
+}
